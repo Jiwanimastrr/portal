@@ -1039,39 +1039,31 @@
   let students = [];
   let classes = [];
 
-  // Migrate existing localStorage data to Firebase
-  const localStudents = JSON.parse(localStorage.getItem('nanoBananaStudents'));
-  const localClasses = JSON.parse(localStorage.getItem('willgrowClasses'));
-  if (localStudents && localStudents.length > 0) {
-    db.collection('stamp_system').doc('master_db').set({
-      students: localStudents,
-      classes: localClasses && localClasses.length > 0 ? localClasses : [{ id: 'class-0', name: '기본반', director: '공석' }]
-    });
-    localStorage.removeItem('nanoBananaStudents');
-    localStorage.removeItem('willgrowClasses');
+  const rosterRef = db.collection('stamp_system').doc('master_db');
+  let confirmed = null;
+  let writable = false;
+  let saving = false;
+
+  function showConfirmed() {
+    students = confirmed ? structuredClone(confirmed.students) : [];
+    classes = confirmed ? structuredClone(confirmed.classes) : [];
+    classes.forEach(c => { if (!c.director) c.director = '공석'; });
+    render();
   }
 
-  // Real-time synchronization
-  db.collection('stamp_system').doc('master_db').onSnapshot((doc) => {
-    if (doc.exists) {
-      const data = doc.data();
-      students = data.students || [];
-      classes = data.classes || [];
-      
-      // Migrate existing classes inside real-time listener just in case
-      let changed = false;
-      classes.forEach(c => {
-        if (!c.director) {
-          c.director = '공석';
-          changed = true;
-        }
-      });
-      if (changed) saveData();
-    } else {
-      classes = [{ id: 'class-0', name: '기본반', director: '공석' }];
-      saveData();
+  // Opening a page, reconnecting, and receiving a cached snapshot must never write.
+  rosterRef.onSnapshot({ includeMetadataChanges: true }, snap => {
+    if (snap.metadata.hasPendingWrites) return;
+    writable = !snap.metadata.fromCache && snap.exists;
+    if (!snap.metadata.fromCache) {
+      const data = snap.exists && snap.data();
+      confirmed = data && Array.isArray(data.students) && Array.isArray(data.classes) ? data : null;
+      writable = writable && !!confirmed;
     }
-    render();
+    if (!saving) showConfirmed();
+  }, () => {
+    writable = false;
+    alert('명단을 불러오지 못했습니다. 연결을 확인한 뒤 다시 열어 주세요.');
   });
 
   const TIERS = [
@@ -1087,11 +1079,44 @@
     { name: 'iron', label: 'IRON', maxRank: Infinity }
   ];
 
-  function saveData() {
-    db.collection('stamp_system').doc('master_db').set({
-      students: students,
-      classes: classes
-    });
+  async function saveData() {
+    if (saving || !writable || !confirmed || students.length === 0) {
+      showConfirmed();
+      alert('저장하지 않았습니다. 서버 연결과 명단을 확인해 주세요. 학생이 0명인 명단은 저장할 수 없습니다.');
+      return false;
+    }
+
+    const base = confirmed;
+    const revision = base.stampRevision ?? 0;
+    const next = structuredClone({ students, classes, stampRevision: revision + 1 });
+    saving = true;
+    document.body.inert = true;
+    try {
+      await db.runTransaction(async transaction => {
+        const snapshot = await transaction.get(rosterRef);
+        if (!snapshot.exists || (snapshot.get('stampRevision') ?? 0) !== revision) {
+          throw new Error('다른 화면에서 명단이 변경됐습니다. 최신 명단에서 다시 시도해 주세요.');
+        }
+        transaction.update(rosterRef, next);
+      });
+      if (confirmed === base) confirmed = next;
+      return true;
+    } catch (error) {
+      try {
+        const snap = await rosterRef.get({ source: 'server' });
+        const data = snap.exists && snap.data();
+        confirmed = data && Array.isArray(data.students) && Array.isArray(data.classes) ? data : null;
+        writable = !!confirmed;
+      } catch {
+        writable = false;
+      }
+      alert('변경을 저장하지 못했습니다. ' + error.message);
+      return false;
+    } finally {
+      saving = false;
+      document.body.inert = false;
+      showConfirmed();
+    }
   }
 
   function handleKeyPress(e) { if (e.key === 'Enter') addStudent(); }
@@ -1106,7 +1131,7 @@
     return c.name;
   }
 
-  function addClass() {
+  async function addClass() {
     const input = document.getElementById('newClassName');
     const dirInput = document.getElementById('newClassDirector');
     const name = input.value.trim();
@@ -1116,11 +1141,11 @@
       classes.push({ id: 'class-' + Date.now(), name: name, director: dir || '공석' });
       input.value = '';
       if(dirInput) dirInput.value = '';
-      saveData();
+      if (!await saveData()) return;
     }
   }
 
-  function addStudent() {
+  async function addStudent() {
     const input = document.getElementById('studentName');
     const schoolInput = document.getElementById('studentSchool');
     const classId = document.getElementById('classSelect').value;
@@ -1138,7 +1163,7 @@
       });
       input.value = '';
       if (schoolInput) schoolInput.value = '';
-      saveData();
+      if (!await saveData()) return;
     }
   }
 
@@ -1175,7 +1200,7 @@
     document.getElementById('editModal').classList.add('active');
   }
 
-  function toggleInactive() {
+  async function toggleInactive() {
     const studentId = document.getElementById('modalStudentId').value;
     const student = students.find(s => s.id === studentId);
     if (!student) return;
@@ -1183,7 +1208,7 @@
     if (student.inactive) {
       if (confirm(`${student.name} 요원을 복원(휴원 해제)하시겠습니까?`)) {
         student.inactive = false;
-        saveData();
+        if (!await saveData()) return;
         closeEditModal();
         if(document.getElementById('classModal').classList.contains('active')) {
           updateManageClassSelect();
@@ -1192,7 +1217,7 @@
     } else {
       if (confirm(`${student.name} 요원을 휴원 처리하시겠습니까?\n\n데이터는 그대로 보존되며, 목록과 랭킹에서만 숨겨집니다.`)) {
         student.inactive = true;
-        saveData();
+        if (!await saveData()) return;
         closeEditModal();
         if(document.getElementById('classModal').classList.contains('active')) {
           updateManageClassSelect();
@@ -1205,7 +1230,7 @@
     document.getElementById('editModal').classList.remove('active');
   }
 
-  function applyStudentEdit() {
+  async function applyStudentEdit() {
     const studentId = document.getElementById('modalStudentId').value;
     const newClassId = document.getElementById('modalClassSelect').value;
     const newSchool = document.getElementById('modalStudentSchool').value.trim();
@@ -1222,7 +1247,7 @@
       const fromName = isMove ? getClassName(student.classId) : null;
       student.classId = newClassId;
       student.school = newSchool;
-      saveData();
+      if (!await saveData()) return;
       closeEditModal();
       if(document.getElementById('classModal').classList.contains('active')) {
         updateManageClassSelect();
@@ -1233,7 +1258,7 @@
     }
   }
 
-  function deleteStudentFromModal() {
+  async function deleteStudentFromModal() {
     const studentId = document.getElementById('modalStudentId').value;
     const target = students.find(s => s.id === studentId);
     if (!target) return;
@@ -1242,7 +1267,7 @@
     if (typed.trim() !== target.name) { alert('이름이 일치하지 않아 삭제를 취소했습니다.'); return; }
     {
       students = students.filter(s => s.id !== studentId);
-      saveData();
+      if (!await saveData()) return;
       closeEditModal();
       if(document.getElementById('classModal').classList.contains('active')) {
         updateManageClassSelect();
@@ -1318,7 +1343,7 @@
     }
   }
 
-  function applyClassEdit() {
+  async function applyClassEdit() {
     const classId = document.getElementById('manageClassSelect').value;
     const newName = document.getElementById('manageClassNameInput').value.trim();
     const dirInput = document.getElementById('manageClassDirectorInput');
@@ -1333,13 +1358,13 @@
       if(c) {
         c.name = newName;
         c.director = newDir || '공석';
-        saveData();
+        if (!await saveData()) return;
         closeClassModal();
       }
     }
   }
 
-  function deleteClass() {
+  async function deleteClass() {
     const classId = document.getElementById('manageClassSelect').value;
     if(!classId) return;
     
@@ -1350,7 +1375,7 @@
     
     if(confirm('정말 이 팀을 해체(삭제)하시겠습니까?')) {
       classes = classes.filter(c => c.id !== classId);
-      saveData();
+      if (!await saveData()) return;
       closeClassModal();
       
       const adminFilter = document.getElementById('adminFilter');
@@ -1361,7 +1386,7 @@
     }
   }
 
-  function resetClassPoints() {
+  async function resetClassPoints() {
     const classId = document.getElementById('manageClassSelect').value;
     if(!classId) return;
     
@@ -1380,7 +1405,7 @@
         s.totalStamps = 0;
         s.dollars = 0;
       });
-      saveData();
+      if (!await saveData()) return;
       closeClassModal();
       alert(`${c.name} 팀의 포인트가 성공적으로 0으로 초기화되었습니다.`);
     }
@@ -1482,7 +1507,7 @@
     setTimeout(() => { floater.remove(); }, 1000);
   }
 
-  function giveStamp(id) {
+  async function giveStamp(id) {
     const beforeTiers = calculateTiers();
     const prevTier = beforeTiers.find(s => s.id === id)?.tier;
 
@@ -1494,7 +1519,7 @@
         student.stamps -= 20;
         student.dollars += 1;
       }
-      saveData();
+      if (!await saveData()) return;
 
       const afterTiers = calculateTiers();
       const currTier = afterTiers.find(s => s.id === id)?.tier;
@@ -1517,7 +1542,7 @@
     }
   }
 
-  function giveBulkStamps() {
+  async function giveBulkStamps() {
     const bulkInput = document.getElementById('bulkPointValue');
     const val = parseInt(bulkInput.value, 10);
     if (isNaN(val) || val <= 0) {
@@ -1549,7 +1574,7 @@
       }
     });
 
-    saveData();
+    if (!await saveData()) return;
     playCoinSound(); // 마리오 코인 사운드 재생
     render();
     
@@ -1567,7 +1592,7 @@
     bulkInput.value = '';
   }
 
-  function removeStamp(id) {
+  async function removeStamp(id) {
     const student = students.find(s => s.id === id);
     if (student) {
       if (student.stamps === 0 && student.dollars > 0) {
@@ -1578,7 +1603,7 @@
         student.stamps -= 1;
         student.totalStamps -= 1;
       }
-      saveData();
+      if (!await saveData()) return;
 
       const itemNode = document.getElementById(`student-${id}`);
       if(itemNode) {
