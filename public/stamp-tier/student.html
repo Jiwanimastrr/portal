@@ -438,15 +438,7 @@
 
   document.getElementById('lookupForm').addEventListener('submit', e => {e.preventDefault(); lookup(input.value);});
   const supplied = new URLSearchParams(location.hash.slice(1)).get('code');
-  if (supplied) {
-    history.replaceState(null,'',location.pathname);
-    input.value = supplied;
-    lookup(supplied);
-  } else if (!new URLSearchParams(location.search).has('lookup')) {
-    // Printed QR codes open the generic URL without an individual student code.
-    document.querySelector('.search-wrap').hidden = true;
-    message.textContent = '학생용 QR 조회를 잠시 중지했습니다.';
-  }
+  if (supplied) { history.replaceState(null,'',location.pathname); input.value=supplied; lookup(supplied); }
 
   // Prevent back button closing page, close detail instead
   window.addEventListener('popstate', () => {
