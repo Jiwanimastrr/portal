@@ -10,7 +10,7 @@ import { SettingsDialog } from "@/components/shared/SettingsDialog";
 export const metadata: Metadata = {
   title: "모두의 뽑기 (PickAll)",
   description: "한국 초·중등 학원/교실에서 사용하는 4가지 뽑기 도구",
-  manifest: "/manifest.json",
+  manifest: "/pickall/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -78,7 +78,7 @@ export default function RootLayout({
             </footer>
           </div>
         </ThemeProvider>
-        <script dangerouslySetInnerHTML={{ __html: `if ('serviceWorker' in navigator) { window.addEventListener('load', function() { navigator.serviceWorker.register('/sw.js'); }); }` }} />
+        <script dangerouslySetInnerHTML={{ __html: `if ('serviceWorker' in navigator) { window.addEventListener('load', function() { navigator.serviceWorker.register('/pickall/sw.js'); }); }` }} />
       </body>
     </html>
   );

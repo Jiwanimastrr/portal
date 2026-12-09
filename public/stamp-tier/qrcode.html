@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Willgrow Tier QR Code</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
 <style>
   body {
     margin: 0; display: flex; flex-direction: column;
@@ -32,22 +32,10 @@
 <body>
   <h1>📱 WILLGROW TIER</h1>
   <div class="sub">학생 전용 내 순위 조회</div>
-  <div id="qr"></div>
-  <div class="url" id="urlDisplay"></div>
+  <div id="qr"><a href="student.html"><img src="student-qr.png" width="260" height="260" alt="학생 순위 조회 QR코드"></a></div>
+  <a class="url" href="student.html">https://willgrow.pages.dev/stamp-tier/student.html</a>
   <div class="tip">👆 이 QR코드를 스캔하면 학생 조회 페이지로 이동합니다</div>
 
-<script>
-  const url = 'https://willgrow-textbook-system.web.app/student.html';
-  document.getElementById('urlDisplay').textContent = url;
 
-  QRCode.toCanvas(document.createElement('canvas'), url, {
-    width: 300,
-    margin: 0,
-    color: { dark: '#000000', light: '#ffffff' }
-  }, function(err, canvas) {
-    if (err) { console.error(err); return; }
-    document.getElementById('qr').appendChild(canvas);
-  });
-</script>
 </body>
 </html>

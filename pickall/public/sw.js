@@ -1,64 +1,44 @@
-const CACHE_NAME = 'pickall-v5';
-const STATIC_ASSETS = [
-  '/',
-  '/random',
-  '/order',
-  '/seats',
-  '/groups',
-  '/manifest.json'
-];
+const CACHE = 'pickall-offline-v6';
+const ROOT = '/pickall/';
+const pages = ['', 'random/', 'order/', 'seats/', 'groups/'].map(path => ROOT + path);
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
-    })
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
-      );
-    })
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  // 간단한 캐시 우선(Cache-first) 전략 (로컬 스토리지 데이터 앱이므로)
-  if (event.request.method !== 'GET') return;
-  
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // 캐시가 있으면 반환하되, 백그라운드에서 캐시 업데이트 시도 (Stale-while-revalidate)
-        event.waitUntil(
-          fetch(event.request).then((networkResponse) => {
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, networkResponse);
-            });
-          }).catch(() => {})
-        );
-        return cachedResponse;
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll([...pages, ROOT + 'manifest.json', ROOT + 'willgrow-logo.png']);
+    const assets = new Set();
+    for (const path of pages) {
+      const html = await (await cache.match(path)).text();
+      for (const match of html.matchAll(/(?:src|href)="(\/pickall\/_next\/static\/[^"]+)"/g)) {
+        assets.add(match[1].replaceAll('&amp;', '&'));
       }
-      
-      return fetch(event.request).then((networkResponse) => {
-        return caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, networkResponse.clone());
-          return networkResponse;
-        });
-      }).catch(() => {
-        // 오프라인 시 기본 페이지 폴백 (Next.js 라우터 특성상 루트 반환)
-        if (event.request.mode === 'navigate') {
-          return caches.match('/');
-        }
-      });
-    })
-  );
+    }
+    await cache.addAll([...assets]);
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith('pickall-') && key !== CACHE) await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(ROOT)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const response = await fetch(event.request);
+      if (response.ok) await cache.put(event.request, response.clone());
+      return response;
+    } catch (error) {
+      const saved = await cache.match(event.request);
+      if (saved) return saved;
+      if (event.request.mode === 'navigate') return await cache.match(url.pathname) || await cache.match(ROOT);
+      throw error;
+    }
+  })());
 });

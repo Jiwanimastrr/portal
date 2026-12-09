@@ -426,7 +426,7 @@
   });
 
   function calculateTiers() {
-    const sorted = [...students].sort((a, b) => b.totalStamps - a.totalStamps);
+    const sorted = students.filter(s => !s.inactive).sort((a, b) => b.totalStamps - a.totalStamps);
     let currentRank = 1;
     sorted.forEach((student, index) => {
       if (index > 0 && sorted[index - 1].totalStamps !== student.totalStamps) {

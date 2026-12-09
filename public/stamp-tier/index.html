@@ -816,6 +816,14 @@
     text-shadow: 2px 2px 0 rgba(0,0,0,0.8), 0 0 20px rgba(0,195,255,0.5);
     letter-spacing: 3px;
   }
+@media(max-width:640px){
+ #authOverlay>div{width:calc(100% - 28px);max-width:390px;box-sizing:border-box;padding:24px 12px!important;transform:none!important}
+ #authOverlay>div>div{transform:none!important} #authOverlay input,#authOverlay button{max-width:100%;box-sizing:border-box}
+ .nav-tabs,.forms-container>div,.filter-container>div,.student-item,.lb-item{flex-wrap:wrap}
+ .nav-tabs{gap:5px;padding:6px}.nav-tabs .ow-btn{font-size:14px;padding:8px;white-space:normal}
+ .content,.panel,.forms-container,.filter-container,.student-item,.lb-item{box-sizing:border-box;min-width:0;max-width:100%}
+ .forms-container input,.forms-container select{min-width:0;max-width:100%}
+}
 </style>
 </head>
 <body class="challenger-aurora">
