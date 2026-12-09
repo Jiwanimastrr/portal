@@ -332,16 +332,17 @@
 </header>
 
 <div class="search-wrap">
-  <div class="search-box">
+  <form class="search-box" id="lookupForm">
     <span class="search-icon">🔍</span>
-    <input type="text" id="searchInput" placeholder="이름을 검색하세요..." autocomplete="off">
-  </div>
+    <input type="text" id="searchInput" placeholder="개인 조회 코드 또는 링크" autocomplete="off" aria-label="학생 개인 조회 코드">
+    <button type="submit">조회</button>
+  </form>
 </div>
 
 <div class="content" id="content">
   <div class="state-msg" id="defaultMsg">
     <span class="icon">🎮</span>
-    이름을 검색하면<br>내 티어와 랭킹을 확인할 수 있어요!
+    선생님이 전달한 개인 링크를 열거나 조회 코드를 입력하세요.
   </div>
 </div>
 
@@ -385,23 +386,7 @@
   </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
 <script>
-  const firebaseConfig = {
-    projectId: "willgrow-textbook-system",
-    appId: "1:695680391212:web:c00517bb83964649995989",
-    storageBucket: "willgrow-textbook-system.firebasestorage.app",
-    apiKey: "AIzaSyDisSYRRDC4UKrMa2AKApib7--bwQak4Lg",
-    authDomain: "willgrow-textbook-system.firebaseapp.com",
-    messagingSenderId: "695680391212"
-  };
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
-
-  let students = [];
-  let classes = [];
-
   const TIERS = [
     { name: 'challenger', label: 'CHALLENGER', maxRank: 1 },
     { name: 'grandmaster', label: 'GRANDMASTER', maxRank: 2 },
@@ -415,132 +400,45 @@
     { name: 'iron', label: 'IRON', maxRank: Infinity }
   ];
 
-  // Real-time sync (READ-ONLY)
-  db.collection('stamp_system').doc('master_db').onSnapshot((doc) => {
-    if (doc.exists) {
-      const data = doc.data();
-      students = data.students || [];
-      classes = data.classes || [];
-    }
-    renderSearch();
-  });
-
-  function calculateTiers() {
-    const sorted = students.filter(s => !s.inactive).sort((a, b) => b.totalStamps - a.totalStamps);
-    let currentRank = 1;
-    sorted.forEach((student, index) => {
-      if (index > 0 && sorted[index - 1].totalStamps !== student.totalStamps) {
-        currentRank = index + 1;
-      }
-      let assignedTier = TIERS[TIERS.length - 1];
-      if (student.totalStamps < 0) {
-        assignedTier = { name: 'trainee', label: 'TRAINEE', maxRank: Infinity };
-      } else if (student.totalStamps > 0) {
-        for (let i = 0; i < TIERS.length; i++) {
-          if (currentRank <= TIERS[i].maxRank) { assignedTier = TIERS[i]; break; }
-        }
-      }
-      student.rank = currentRank;
-      student.tier = assignedTier;
-    });
-    return sorted;
-  }
-
-  function getClassName(classId) {
-    const c = classes.find(c => c.id === classId);
-    return c ? c.name : '';
-  }
-
-  const searchInput = document.getElementById('searchInput');
-  searchInput.addEventListener('input', renderSearch);
-
-  function renderSearch() {
-    const query = searchInput.value.trim().toLowerCase();
-    const content = document.getElementById('content');
-    const sorted = calculateTiers();
-
-    if (!query) {
-      // Show top 10 leaderboard
-      let html = '<div class="section-title">🏆 TOP 10 랭킹</div>';
-      const top10 = sorted.filter(s => s.totalStamps > 0).slice(0, 10);
-      if (top10.length === 0) {
-        html += '<div class="state-msg"><span class="icon">📊</span>아직 랭킹 데이터가 없습니다.</div>';
-      } else {
-        top10.forEach(s => {
-          html += `
-          <div class="lb-mini" onclick="showDetail('${s.id}')">
-            <div class="lb-rank">${s.rank}</div>
-            <div class="lb-badge ${s.tier.name}-img"></div>
-            <div class="lb-info">
-              <div class="lb-name">${s.name}</div>
-              <div class="lb-class-name">${getClassName(s.classId)}</div>
-            </div>
-            <div class="lb-pts">${s.totalStamps}pt</div>
-          </div>`;
-        });
-      }
-      content.innerHTML = html;
-      return;
-    }
-
-    const results = sorted.filter(s => s.name.toLowerCase().includes(query));
-
-    if (results.length === 0) {
-      content.innerHTML = '<div class="state-msg"><span class="icon">😢</span>검색 결과가 없습니다.<br>이름을 다시 확인해 주세요.</div>';
-      return;
-    }
-
-    let html = '';
-    results.forEach(s => {
-      const tierName = s.tier.name;
-      const tierLabel = s.tier.label;
-      html += `
-      <div class="result-card" onclick="showDetail('${s.id}')">
-        <div class="card-top">
-          <div class="badge-small ${tierName}-img"></div>
-          <div>
-            <div class="card-name">${s.name}</div>
-            <div class="card-class">${getClassName(s.classId)}</div>
-          </div>
-          <div class="card-rank-tag">
-            <div class="rank-num">#${s.rank}</div>
-            <div class="tier-${tierName}">${tierLabel}</div>
-          </div>
-        </div>
-      </div>`;
-    });
-    content.innerHTML = html;
-  }
-
-  function showDetail(id) {
-    calculateTiers();
-    const s = students.find(st => st.id === id);
-    if (!s) return;
-
-    const tierName = s.tier.name;
-    const tierLabel = s.tier.label;
-
+  const input = document.getElementById('searchInput');
+  const message = document.getElementById('defaultMsg');
+  async function lookup(code) {
+    try {
+      if (code.startsWith('https://')) code = new URLSearchParams(new URL(code).hash.slice(1)).get('code') || '';
+      const res = await fetch('https://willgrow-stamp-service.jiwanism.workers.dev/student', {method:'POST',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code.trim()})});
+      if (!res.ok) throw Error(res.status === 503 ? '잠시 후 다시 시도해 주세요.' : '개인 조회 코드 또는 재원 상태를 확인해 주세요.');
+      const s = await res.json();
+      const tier = s.totalStamps < 0 ? {name:'trainee',label:'TRAINEE'} : s.totalStamps === 0 ? TIERS.at(-1) : TIERS.find(t=>s.rank<=t.maxRank);
+      const tierName = tier.name, tierLabel = tier.label;
     document.getElementById('detailTop').className = 'detail-top bg-' + tierName;
     document.getElementById('detailBadge').className = 'detail-badge ' + tierName + '-img';
     document.getElementById('detailName').textContent = s.name;
     document.getElementById('detailTier').className = 'detail-tier-label tier-' + tierName;
     document.getElementById('detailTier').textContent = tierLabel;
-    document.getElementById('detailClass').textContent = getClassName(s.classId);
+    document.getElementById('detailClass').textContent = s.className;
     document.getElementById('detailRank').textContent = '#' + s.rank;
     document.getElementById('detailTotal').textContent = s.totalStamps;
-    document.getElementById('detailLevel').textContent = s.dollars || 0;
+    document.getElementById('detailLevel').textContent = s.level || 0;
     document.getElementById('detailSchool').textContent = s.school || '-';
     document.getElementById('detailProgress').textContent = s.stamps + ' / 20';
     document.getElementById('detailFill').style.width = Math.max(0, Math.min((s.stamps / 20) * 100, 100)) + '%';
 
     document.getElementById('detailOverlay').classList.add('active');
     document.body.style.overflow = 'hidden';
+    message.textContent = '개인 조회 코드로 다시 확인할 수 있습니다.';
+    } catch(error) {message.textContent=error.message;}
+
   }
 
   function closeDetail() {
     document.getElementById('detailOverlay').classList.remove('active');
     document.body.style.overflow = '';
   }
+
+  document.getElementById('lookupForm').addEventListener('submit', e => {e.preventDefault(); lookup(input.value);});
+  const supplied = new URLSearchParams(location.hash.slice(1)).get('code');
+  if (supplied) { history.replaceState(null,'',location.pathname); input.value=supplied; lookup(supplied); }
 
   // Prevent back button closing page, close detail instead
   window.addEventListener('popstate', () => {

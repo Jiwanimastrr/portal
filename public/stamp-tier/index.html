@@ -832,12 +832,9 @@
     <div style="background: var(--ow-dark); padding: 50px 70px; border: 2px solid var(--ow-orange); border-top: 8px solid var(--ow-orange); box-shadow: 0 10px 40px rgba(0,0,0,0.9); text-align: center; transform: skewX(-8deg);">
       <div style="transform: skewX(8deg);">
         <h1 style="background: none; -webkit-text-fill-color: currentcolor; filter: none; color: var(--ow-light); font-size: 44px; text-shadow: 2px 2px 0 #000; margin: 0 0 10px 0; letter-spacing: 2px;">SECURITY <span style="color: var(--ow-orange);">CLEARANCE</span></h1>
-        <p style="color: #a0a5ad; font-size: 16px; text-transform: none; margin-bottom: 35px; letter-spacing: 1px;">관리자 전용 구역입니다. 승인 코드를 입력하십시오.</p>
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 20px;">
-          <input type="password" id="authInput" class="ow-input" style="width: 250px; text-align: center; font-size: 24px; padding: 12px; letter-spacing: 5px; background: rgba(0,0,0,0.6); transform: none; border-left: 4px solid var(--ow-blue);" placeholder="******" onkeydown="if(event.key === 'Enter') checkStampAuth()">
-          <button class="ow-btn" style="width: 280px; font-size: 24px; padding: 15px; margin-top: 10px; background-color: var(--ow-orange); border-radius: 0;" onclick="checkStampAuth()"><span>CONFIRM IDENTITY</span></button>
-        </div>
-        <p id="authErrorMsg" style="color: #ff4444; margin-top: 20px; display: none; text-transform:none; font-weight: bold; font-size: 16px; text-shadow: 1px 1px 0 #000; background: rgba(255,0,0,0.1); padding: 5px;">[오류] 승인 코드가 일치하지 않습니다.</p>
+        <p>원장 Google 계정으로 로그인해 주세요.</p>
+        <button class="ow-btn" onclick="checkStampAuth()">Google 로그인</button>
+        <p id="authErrorMsg" role="alert"></p>
       </div>
     </div>
   </div>
@@ -851,6 +848,7 @@
   <p class="subtitle">WATCHPOINT : ACADEMY</p>
 </header>
 
+<button type="button" onclick="firebase.auth().signOut()" style="align-self:flex-end">원장 로그아웃</button>
 <div class="nav-tabs" style="position: relative;">
   <button class="ow-btn active" id="btn-admin" onclick="switchTab('admin')"><span>ROSTER (ADMIN)</span></button>
   <button class="ow-btn" id="btn-leaderboard" onclick="switchTab('leaderboard')"><span>TOP 30 (LEADERBOARD)</span></button>
@@ -924,6 +922,7 @@
         <span style="color: var(--ow-blue);">👤</span> 요원 관리
       </h2>
       <input type="hidden" id="modalStudentId">
+      <button class="ow-btn sm-btn" onclick="copyStudentLink()">학생 개인 조회 링크 복사</button>
       <p id="modalStudentData" style="margin: 6px 0 0 0; font-size: 14px; color: #7fd4ff; text-transform: none;"></p>
       
       <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 5px; border-left: 3px solid var(--ow-blue); display: flex; flex-direction: column; gap: 10px;">
@@ -1005,6 +1004,8 @@
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
+<script src="/stamp-tier/owner-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
 <script>
   let isHorizontalView = false;
@@ -1015,22 +1016,24 @@
     render();
   }
 
-  // Overwatch Auth Verification
-  if (sessionStorage.getItem('stamp_auth') === 'jctj8877') {
-    document.getElementById('authOverlay').style.display = 'none';
+  async function checkStampAuth() {
+    const message = document.getElementById('authErrorMsg');
+    message.textContent = '';
+    try { await signInOwner(); }
+    catch (error) { message.textContent = error.message; }
   }
-
-  function checkStampAuth() {
-    const input = document.getElementById('authInput').value;
-    if (input === 'jctj8877') {
-      sessionStorage.setItem('stamp_auth', input);
-      document.getElementById('authOverlay').style.opacity = '0';
-      setTimeout(() => document.getElementById('authOverlay').style.display = 'none', 300);
-    } else {
-      document.getElementById('authErrorMsg').style.display = 'block';
-      setTimeout(() => document.getElementById('authErrorMsg').style.display = 'none', 3000);
-      document.getElementById('authInput').value = '';
-    }
+  async function copyStudentLink() {
+    const id = document.getElementById('modalStudentId').value;
+    try {
+      const token = await firebase.auth().currentUser.getIdToken();
+      const res = await fetch(stampService + '/issue', {method:'POST',
+        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}, body:JSON.stringify({id})});
+      if (!res.ok) throw Error('개인 링크 발급에 실패했습니다.');
+      const url = new URL('student.html', location.href.endsWith('/') || location.pathname.endsWith('.html') ? location.href : location.origin + '/stamp-tier/');
+      url.hash = new URLSearchParams({code:(await res.json()).code}).toString();
+      try { await navigator.clipboard.writeText(url.href); alert('학생 개인 조회 링크를 복사했습니다.'); }
+      catch { prompt('학생 개인 조회 링크를 복사해 주세요.',url.href); }
+    } catch (error) { alert(error.message); }
   }
 
   const firebaseConfig = {
@@ -1060,7 +1063,15 @@
   }
 
   // Opening a page, reconnecting, and receiving a cached snapshot must never write.
-  rosterRef.onSnapshot({ includeMetadataChanges: true }, snap => {
+  let unsubscribeRoster;
+  firebase.auth().onAuthStateChanged(user => {
+    unsubscribeRoster?.();
+    writable = false;
+    confirmed = null;
+    showConfirmed();
+    document.getElementById('authOverlay').style.display = isStampOwner(user) ? 'none' : 'flex';
+    if (!isStampOwner(user)) return;
+    unsubscribeRoster = rosterRef.onSnapshot({ includeMetadataChanges: true }, snap => {
     if (snap.metadata.hasPendingWrites) return;
     writable = !snap.metadata.fromCache && snap.exists;
     if (!snap.metadata.fromCache) {
@@ -1072,6 +1083,8 @@
   }, () => {
     writable = false;
     alert('명단을 불러오지 못했습니다. 연결을 확인한 뒤 다시 열어 주세요.');
+  });
+
   });
 
   const TIERS = [

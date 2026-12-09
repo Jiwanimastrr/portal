@@ -63,6 +63,8 @@
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
+<script src="/stamp-tier/owner-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
 <script>
   const firebaseConfig = {
@@ -82,6 +84,7 @@
     status.textContent = '⏳ 데이터 불러오는 중...';
 
     try {
+      if (!isStampOwner(firebase.auth().currentUser)) await signInOwner();
       const doc = await db.collection('stamp_system').doc('master_db').get();
       if (!doc.exists) {
         status.textContent = '❌ 데이터가 없습니다.';
