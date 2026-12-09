@@ -923,6 +923,7 @@
       </h2>
       <input type="hidden" id="modalStudentId">
       <button class="ow-btn sm-btn" onclick="copyStudentLink()">학생 개인 조회 링크 복사</button>
+      <input id="personalLink" readonly hidden aria-label="학생 개인 조회 링크" style="width:100%;box-sizing:border-box">
       <p id="modalStudentData" style="margin: 6px 0 0 0; font-size: 14px; color: #7fd4ff; text-transform: none;"></p>
       
       <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 5px; border-left: 3px solid var(--ow-blue); display: flex; flex-direction: column; gap: 10px;">
@@ -1031,8 +1032,12 @@
       if (!res.ok) throw Error('개인 링크 발급에 실패했습니다.');
       const url = new URL('student.html', location.href.endsWith('/') || location.pathname.endsWith('.html') ? location.href : location.origin + '/stamp-tier/');
       url.hash = new URLSearchParams({code:(await res.json()).code}).toString();
-      try { await navigator.clipboard.writeText(url.href); alert('학생 개인 조회 링크를 복사했습니다.'); }
-      catch { prompt('학생 개인 조회 링크를 복사해 주세요.',url.href); }
+      if (document.getElementById('modalStudentId').value !== id) return;
+      const field = document.getElementById('personalLink');
+      field.value = url.href;
+      field.hidden = false;
+      try { await navigator.clipboard.writeText(url.href); }
+      catch { field.focus(); field.select(); }
     } catch (error) { alert(error.message); }
   }
 
@@ -1192,6 +1197,8 @@
     const student = students.find(s => s.id === studentId);
     if (!student) return;
     
+    document.getElementById('personalLink').hidden = true;
+    document.getElementById('personalLink').value = '';
     document.getElementById('modalStudentId').value = student.id;
     document.getElementById('modalStudentName').textContent = `요원 관리: ${student.name}`;
     document.getElementById('modalStudentSchool').value = student.school || '';
