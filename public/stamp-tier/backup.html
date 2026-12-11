@@ -84,7 +84,7 @@
     status.textContent = '⏳ 데이터 불러오는 중...';
 
     try {
-      if (!isStampOwner(firebase.auth().currentUser)) await signInOwner();
+      if (!isStampOwner(firebase.auth().currentUser)) await signInOwner(prompt("관리 비밀번호를 입력해 주세요."));
       const doc = await db.collection('stamp_system').doc('master_db').get();
       if (!doc.exists) {
         status.textContent = '❌ 데이터가 없습니다.';
