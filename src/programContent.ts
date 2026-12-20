@@ -1,5 +1,6 @@
 export interface ProgramGuide {
   slug: string;
+  updated?: string;
   label: string;
   title: string;
   description: string;

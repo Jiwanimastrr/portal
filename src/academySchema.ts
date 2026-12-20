@@ -99,7 +99,7 @@ export function programStructuredData(guide: ProgramGuide, pagePath?: string) {
     '@context': 'https://schema.org',
     '@graph': [
       ...academyStructuredData()['@graph'].filter(node => node['@type'] === 'EducationalOrganization' || node['@type'] === 'WebSite'),
-      { '@type': 'WebPage', '@id': url + '#webpage', url, name: guide.title, description: guide.description, inLanguage: 'ko-KR', dateModified: ACADEMY_CONTENT_UPDATED, about: { '@id': organizationId }, publisher: { '@id': organizationId }, isPartOf: { '@id': ACADEMY_SITE_URL + '#website' }, breadcrumb: { '@id': url + '#breadcrumb' }, hasPart: { '@id': url + '#faq' } },
+      { '@type': 'WebPage', '@id': url + '#webpage', url, name: guide.title, description: guide.description, inLanguage: 'ko-KR', dateModified: guide.updated ?? ACADEMY_CONTENT_UPDATED, about: { '@id': organizationId }, publisher: { '@id': organizationId }, isPartOf: { '@id': ACADEMY_SITE_URL + '#website' }, breadcrumb: { '@id': url + '#breadcrumb' }, hasPart: { '@id': url + '#faq' } },
       { '@type': 'BreadcrumbList', '@id': url + '#breadcrumb', itemListElement: [{ '@type': 'ListItem', position: 1, name: ACADEMY_NAME, item: ACADEMY_SITE_URL }, { '@type': 'ListItem', position: 2, name: guide.label, item: url }] },
       { '@type': 'FAQPage', '@id': url + '#faq', isPartOf: { '@id': url + '#webpage' }, inLanguage: 'ko-KR', mainEntity: guide.faqs.map(({question,answer})=>({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
     ],
