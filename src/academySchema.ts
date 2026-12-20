@@ -1,4 +1,4 @@
-import { ACADEMY_CONTENT_UPDATED, ACADEMY_FAQS, ACADEMY_LEARNING_SUMMARY, ACADEMY_LEGAL_NAME, ACADEMY_NAME, ACADEMY_SITE_URL } from './academyContent';
+import { HOME_UPDATED, ACADEMY_CONTENT_UPDATED, ACADEMY_FAQS, ACADEMY_LEARNING_SUMMARY, ACADEMY_LEGAL_NAME, ACADEMY_NAME, ACADEMY_SITE_URL } from './academyContent';
 import { ACADEMY_PHONE_URL, ACADEMY_PLACE_URL, ACADEMY_KAKAO_MAP_URL, ACADEMY_GOOGLE_MAP_URL } from './academyLinks';
 import type { ProgramGuide } from './programContent';
 
@@ -12,6 +12,8 @@ export function academyStructuredData() {
         '@id': organizationId,
         name: ACADEMY_NAME,
         legalName: ACADEMY_LEGAL_NAME,
+        alternateName: '윌그로우 태전2',
+        image: `${ACADEMY_SITE_URL}logo.png`,
         url: ACADEMY_SITE_URL,
         logo: `${ACADEMY_SITE_URL}logo.png`,
         description: ACADEMY_LEARNING_SUMMARY,
@@ -65,9 +67,9 @@ export function academyStructuredData() {
         '@type': 'WebPage',
         '@id': `${ACADEMY_SITE_URL}#webpage`,
         url: ACADEMY_SITE_URL,
-        name: `${ACADEMY_NAME} | 경기 광주 초·중등 영어`,
+        name: `${ACADEMY_NAME} | 경기 광주 태전동 영어학원`,
         inLanguage: 'ko-KR',
-        dateModified: ACADEMY_CONTENT_UPDATED,
+        dateModified: HOME_UPDATED,
         about: { '@id': organizationId },
         publisher: { '@id': organizationId },
         isPartOf: { '@id': `${ACADEMY_SITE_URL}#website` },

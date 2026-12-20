@@ -1,5 +1,6 @@
 // Public facts shared by the visible answers and the structured page description.
 // Update the date only when public content changes, not on every deployment.
+export const HOME_UPDATED = '2026-12-20';
 export const ACADEMY_CONTENT_UPDATED = '2026-10-20';
 export const ACADEMY_NAME = '윌그로우어학원 태전2국제캠퍼스';
 export const ACADEMY_LEGAL_NAME = '윌그로우태전2국제캠퍼스어학원';
@@ -13,6 +14,16 @@ export const CONSULTATION_SUMMARY = '레벨테스트 무료 쿠폰이 있으며,
 export const ACADEMY_LEARNING_SUMMARY = '윌그로우 자체교재로 초1 파닉스부터 중등 영어까지 이어갑니다. 이중언어 선생님의 스피킹 수업과 아이가 직접 설명하는 문법 학습으로, 배운 영어를 말하고 이해하는 힘을 기릅니다.';
 
 export const ACADEMY_FAQS = [
+  {
+    id: 'first-reading',
+    question: '알파벳은 아는데 단어를 읽기 어려운 초등학생은 어디서 시작하나요?',
+    answer: '윌그로우 태전2에서는 초등 1학년부터 파닉스를 배울 수 있습니다. 상담 전에 아이가 cat을 보고 글자 이름만 말하는지, 소리를 이어 단어로 읽는지 살펴보세요. 읽을 수 있는 단어와 어려워하는 단어를 한두 개씩 알려주시면 레벨테스트 결과와 함께 시작할 과정을 안내합니다.',
+  },
+  {
+    id: 'middle-writing',
+    question: '태전중 영어 서술형에서 자주 감점되면 상담 때 무엇을 준비하나요?',
+    answer: '가능하면 최근 시험에서 틀린 문항과 아이가 쓴 답을 함께 가져오세요. 예를 들어 뜻은 맞지만 동사의 시제를 틀린 경우와 문장을 처음부터 쓰기 어려운 경우는 연습할 부분이 다릅니다. 윌그로우 태전2 중등부는 문법과 독해를 바탕으로 학교별 시험 범위에 맞춰 내신과 수행평가를 준비합니다.',
+  },
   {
     id: 'taejeon-campus-consolidation',
     question: '태전1국제캠퍼스와 태전2국제캠퍼스는 어떤 관계인가요?',
