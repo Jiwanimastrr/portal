@@ -816,6 +816,7 @@
     text-shadow: 2px 2px 0 rgba(0,0,0,0.8), 0 0 20px rgba(0,195,255,0.5);
     letter-spacing: 3px;
   }
+#authErrorMsg:empty { display: none; }
 @media(max-width:640px){
  #authOverlay>div{width:calc(100% - 28px);max-width:390px;box-sizing:border-box;padding:24px 12px!important;transform:none!important}
  #authOverlay>div>div{transform:none!important} #authOverlay input,#authOverlay button{max-width:100%;box-sizing:border-box}
@@ -832,9 +833,12 @@
     <div style="background: var(--ow-dark); padding: 50px 70px; border: 2px solid var(--ow-orange); border-top: 8px solid var(--ow-orange); box-shadow: 0 10px 40px rgba(0,0,0,0.9); text-align: center; transform: skewX(-8deg);">
       <div style="transform: skewX(8deg);">
         <h1 style="background: none; -webkit-text-fill-color: currentcolor; filter: none; color: var(--ow-light); font-size: 44px; text-shadow: 2px 2px 0 #000; margin: 0 0 10px 0; letter-spacing: 2px;">SECURITY <span style="color: var(--ow-orange);">CLEARANCE</span></h1>
-        <p>관리 비밀번호를 입력해 주세요.</p>
-        <form onsubmit="event.preventDefault(); checkStampAuth()"><input id="stampPassword" type="password" autocomplete="current-password" aria-label="관리 비밀번호" required><button class="ow-btn" type="submit">로그인</button></form>
-        <p id="authErrorMsg" role="alert"></p>
+        <p style="color: #a0a5ad; font-size: 16px; text-transform: none; margin-bottom: 35px; letter-spacing: 1px;">관리자 전용 구역입니다. 승인 코드를 입력하십시오.</p>
+        <form onsubmit="event.preventDefault(); checkStampAuth()" style="display: flex; flex-direction: column; align-items: center; gap: 20px;">
+          <input type="password" id="stampPassword" autocomplete="current-password" aria-label="관리 비밀번호" required class="ow-input" style="width: 250px; text-align: center; font-size: 24px; padding: 12px; letter-spacing: 5px; background: rgba(0,0,0,0.6); transform: none; border-left: 4px solid var(--ow-blue);" placeholder="******">
+          <button class="ow-btn" style="width: 280px; font-size: 24px; padding: 15px; margin-top: 10px; background-color: var(--ow-orange); border-radius: 0;" type="submit"><span>CONFIRM IDENTITY</span></button>
+        </form>
+        <p id="authErrorMsg" role="alert" style="color: #ff4444; margin-top: 20px; text-transform:none; font-weight: bold; font-size: 16px; text-shadow: 1px 1px 0 #000; background: rgba(255,0,0,0.1); padding: 5px;"></p>
       </div>
     </div>
   </div>
