@@ -1,6 +1,6 @@
 // Public facts shared by the visible answers and the structured page description.
 // Update the date only when public content changes, not on every deployment.
-export const HOME_UPDATED = '2026-12-20';
+export const HOME_UPDATED = '2026-12-21';
 export const ACADEMY_CONTENT_UPDATED = '2026-10-20';
 export const ACADEMY_NAME = '윌그로우어학원 태전2국제캠퍼스';
 export const ACADEMY_LEGAL_NAME = '윌그로우태전2국제캠퍼스어학원';
@@ -73,6 +73,11 @@ export const ACADEMY_FAQS = [
     id: 'first-booking',
     question: '처음 방문할 때 어떤 예약을 선택하나요?',
     answer: '이 페이지의 입학 상담·레벨테스트 예약 버튼은 신규 상담 예약 화면으로 연결됩니다. 네이버 플레이스에서는 입학 상담 및 레벨테스트를 선택해 주세요. 선생님 이름이 적힌 보충수업 예약은 재원생용입니다.',
+  },
+  {
+    id: 'booking-availability',
+    question: '네이버 예약이 마감됐거나 오늘 상담을 받고 싶으면 어떻게 하나요?',
+    answer: '윌그로우 태전2로 전화해 방문 가능 여부를 먼저 확인해 주세요. 전화번호는 0507-1356-0671입니다. 원하는 날짜와 시간을 알려주시면 가능한 일정을 안내합니다. 상담과 레벨테스트에는 약 1시간이 걸립니다.',
   },
   {
     id: 'consultation-preparation',

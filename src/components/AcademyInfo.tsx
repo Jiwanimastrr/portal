@@ -11,7 +11,7 @@ export function AcademyInfo({ onOpenForm }: { onOpenForm: () => void }) {
         <p className="academy-eyebrow">경기 광주 태전동 · 초등·중등 영어</p>
         <h2 id="academy-title">{ACADEMY_NAME}</h2>
         <p className="academy-intro">{ACADEMY_LEARNING_SUMMARY}</p>
-        <div className="consultation-summary"><strong>{CONSULTATION_SUMMARY}</strong><p>네이버 예약 화면에서 알림받기 고객용 무료 레벨테스트 쿠폰과 이용 조건을 확인해 주세요.</p></div>
+        <div className="consultation-summary"><strong>{CONSULTATION_SUMMARY}</strong><p>네이버 예약 화면에서 알림받기 고객용 무료 레벨테스트 쿠폰과 이용 조건을 확인해 주세요.</p><p>예약이 마감됐거나 당일 상담을 원하시면 <a href={ACADEMY_PHONE_URL}>0507-1356-0671</a>로 먼저 문의해 주세요.</p></div>
 
         <div className="academy-facts">
           <div><h3>초1 파닉스·스피킹</h3><p>윌그로우 자체교재로 파닉스부터 시작합니다. 이중언어 선생님의 스피킹 수업과 읽기·듣기·말하기·쓰기를 연결합니다.</p></div>
