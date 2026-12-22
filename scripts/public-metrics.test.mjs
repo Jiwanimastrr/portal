@@ -143,3 +143,35 @@ test('AI, search and owned social referrals remain separate without sending sour
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM daily_clicks WHERE test=0').get().n, 0);
   db.close();
 });
+
+test('every public sitemap page sends only approved page codes and private routes stay silent', async () => {
+  const script = readFileSync(new URL('../public/consultation-metrics.js', import.meta.url), 'utf8');
+  const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
+  assert.ok(paths.includes('/taeseong-elementary/'));
+  const { db, env } = setup();
+  for (const pathname of [...paths, '/stamp-tier/', '/site-statistics', '/api/', '/unknown/']) {
+    for (const navigator of [{}, {globalPrivacyControl: true}, {doNotTrack: '1'}]) {
+      let handler;
+      const bodies = [];
+      class Element { closest() { return {href:'https://map.naver.com/p/entry/place/1694768560'}; } }
+      vm.runInNewContext(script, {
+        location: { pathname, search: '?measurement_test=1' }, navigator,
+        document: { referrer: '', addEventListener(type, fn) { handler = fn; } },
+        Element, URL, URLSearchParams, crypto,
+        fetch(url, options) { bodies.push(JSON.parse(options.body)); return Promise.resolve(); },
+      });
+      if (!paths.includes(pathname) || Object.keys(navigator).length) {
+        assert.equal(handler, undefined, pathname);
+        continue;
+      }
+      handler({ isTrusted: true, target: new Element() });
+      assert.equal(bodies.length, 1);
+      assert.equal(bodies[0].page, pathname.split('/').filter(Boolean).pop() || 'home');
+      assert.equal(bodies[0].test, true);
+      assert.equal((await onRequest({request: request(bodies[0]), env})).status, 204);
+    }
+  }
+  assert.equal(db.prepare('SELECT COUNT(DISTINCT page) AS n FROM daily_clicks WHERE test=1').get().n, paths.length);
+  db.close();
+});

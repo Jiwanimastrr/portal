@@ -4,6 +4,20 @@
     ['/programs/phonics/', 'phonics'],
     ['/programs/speaking/', 'speaking'],
     ['/programs/grammar-middle-school/', 'grammar-middle-school'],
+    ['/gyeonggi-gwangju-english/', 'gyeonggi-gwangju-english'],
+    ['/middle-school-exam/', 'middle-school-exam'],
+    ['/elementary-schools/', 'elementary-schools'],
+    ['/gosan-dong/', 'gosan-dong'],
+    ['/level-test/', 'level-test'],
+    ['/faq/', 'faq'],
+    ['/junior-interpreter/', 'junior-interpreter'],
+    ['/about-willgrow/', 'about-willgrow'],
+    ['/gosan-haneul-elementary/', 'gosan-haneul-elementary'],
+    ['/taeseong-elementary/', 'taeseong-elementary'],
+    ['/hanaram-elementary/', 'hanaram-elementary'],
+    ['/taejeon-elementary/', 'taejeon-elementary'],
+    ['/gwangnam-elementary/', 'gwangnam-elementary'],
+    ['/gosan-byeolbit-elementary/', 'gosan-byeolbit-elementary'],
   ]);
   const page = pages.get(location.pathname);
   if (!page || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
