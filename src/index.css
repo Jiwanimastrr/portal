@@ -1029,9 +1029,10 @@ a {
 .hero-subtitle { color: #f3f3f3; margin: 24px auto; font-size: 1.1rem; line-height: 1.8; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; }
 .hero-actions .btn-secondary { background: #fff; color: #171717; }
-.hero-info-link, .hero-phone-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; color: #fff; text-underline-offset: 5px; }
+.hero-info-link, .hero-contact-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; color: #fff; text-underline-offset: 5px; }
 .hero-info-link { text-decoration: underline; font-weight: 600; }
-.hero-phone-link { margin-top: 16px; font-size: .95rem; }
+.hero-contact-links { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0 22px; margin-top: 16px; font-size: .95rem; }
+.hero-contact-links a { text-decoration: underline; white-space: nowrap; }
 .landing-container a:focus-visible, .landing-container button:focus-visible { outline: 3px solid #b58c13; outline-offset: 5px; }
 .hero-content a:focus-visible { outline-color: #fff; }
 .admission-steps { margin: 38px 0; padding: 28px; background: #faf8f2; border: 1px solid #eee8da; border-radius: 18px; }
@@ -1074,7 +1075,7 @@ a {
   .hero-subtitle { font-size: .95rem; padding: 0; margin: 20px auto; }
   .hero-actions { padding: 0; gap: 9px; }
   .hero-actions .btn { min-height: 50px; padding: 12px 14px; font-size: .91rem; }
-  .hero-phone-link { margin-top: 5px; font-size: .88rem; }
+  .hero-contact-links { gap: 0 16px; margin-top: 5px; font-size: .88rem; }
   .admission-steps { padding: 24px 18px; }
   .consultation-form-entry { align-items: stretch; flex-direction: column; padding: 20px 18px; gap: 16px; }
   .admission-guides a { align-items: flex-start; flex-direction: column; gap: 4px; }
@@ -1189,3 +1190,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .academy-comparison dd { margin: 0; line-height: 1.8; word-break: keep-all; }
 .academy-comparison a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 600px) { .academy-comparison dl > div { grid-template-columns: 1fr; gap: 6px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-content { animation: none; }
+}

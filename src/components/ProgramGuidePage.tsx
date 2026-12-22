@@ -1,5 +1,5 @@
 import { ACADEMY_CONTENT_UPDATED, ACADEMY_NAME, CONSULTATION_SUMMARY, ACADEMY_LEGAL_NOTICE } from '../academyContent';
-import { ADMISSION_BOOKING_URL, ACADEMY_PHONE_URL, EXPERIENCE_SITE_URL } from '../academyLinks';
+import { ADMISSION_BOOKING_URL, ACADEMY_PLACE_URL, ACADEMY_PHONE_URL, EXPERIENCE_SITE_URL } from '../academyLinks';
 import { PROGRAM_GUIDES } from '../programContent';
 import type { ProgramGuide } from '../programContent';
 import { AcademyMapLinks } from './AcademyMapLinks';
@@ -13,7 +13,7 @@ export function ProgramGuidePage({ guide }: { guide: ProgramGuide }) {
     <main id="program-content">
       <nav className="program-breadcrumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><span>{guide.label}</span></nav>
       <header className="program-intro"><p className="program-eyebrow">경기 광주 태전동 · 초등·중등 영어</p><h1>{guide.heading}</h1><p className="program-answer">{guide.answer}</p><p className="program-audience">{guide.audience}</p></header>
-      <nav className="program-jump-links" aria-label="과정 안내 바로가기">{guide.example && <a href="#learning-example">집에서 살펴볼 예시</a>}<a href="#consultation-preparation">상담 준비</a><a href="#program-visit">예약·위치</a></nav>
+      <nav className="program-jump-links" aria-label="과정 안내 바로가기">{guide.example && <a href="#learning-example">집에서 살펴볼 예시</a>}<a href="#consultation-preparation">상담 준비</a><a href="#program-visit">예약·전화</a><a href={ACADEMY_PLACE_URL} target="_blank" rel="noopener noreferrer" aria-label="윌그로우 태전2 네이버 지도 새 창에서 열기">네이버 지도 ↗</a></nav>
       <div className="program-body">
         {guide.sections.map((section) => <section key={section.heading}><h2>{section.heading}</h2>{section.paragraphs.map(text => <p key={text}>{text}</p>)}</section>)}
         {guide.example && <section id="learning-example" className="program-example" aria-labelledby="learning-example-title">

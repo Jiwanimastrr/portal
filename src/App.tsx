@@ -5,7 +5,7 @@ import { FiHome, FiMapPin, FiMonitor } from 'react-icons/fi';
 import { SiteCard, type SiteInfo } from './components/SiteCard';
 import { AdmissionForm } from './components/AdmissionForm';
 import { AcademyInfo } from './components/AcademyInfo';
-import { ADMISSION_BOOKING_URL, ACADEMY_PHONE_URL } from './academyLinks';
+import { ADMISSION_BOOKING_URL, ACADEMY_PLACE_URL, ACADEMY_PHONE_URL } from './academyLinks';
 
 const PROGRAMS: SiteInfo[] = [
   {
@@ -264,7 +264,10 @@ function App({ copyrightYear = new Date().getFullYear() }: { copyrightYear?: num
             <a href={ADMISSION_BOOKING_URL} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">입학 상담·레벨테스트 예약 ↗</a>
             <a href="#admission" className="hero-info-link">수업·상담 안내 보기 ↓</a>
           </div>
-          <a href={ACADEMY_PHONE_URL} className="hero-phone-link">전화 문의 0507-1356-0671</a>
+          <div className="hero-contact-links">
+            <a href={ACADEMY_PHONE_URL}>전화 0507-1356-0671</a>
+            <a href={ACADEMY_PLACE_URL} target="_blank" rel="noopener noreferrer" aria-label="윌그로우 태전2 네이버 지도 새 창에서 열기">네이버 지도 ↗</a>
+          </div>
           <button type="button" className="hero-video-toggle" aria-controls="hero-background-video" aria-pressed={playHeroVideo} onClick={() => setPlayHeroVideo(playing => !playing)}>
             {playHeroVideo ? '배경 영상 정지' : '학원 활동 배경 영상 재생'}
           </button>
